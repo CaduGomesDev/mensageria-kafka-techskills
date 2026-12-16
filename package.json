@@ -12,7 +12,8 @@
     "dev:email-producer": "ts-node-dev --respawn --transpile-only src/email-producer.ts",
     "dev:api": "ts-node-dev --respawn --transpile-only src/api.ts",
     "dev:retry-consumer": "ts-node-dev --respawn --transpile-only src/retry-consumer.ts",
-    "dev:dlq-consumer": "ts-node-dev --respawn --transpile-only src/dlq-consumer.ts"
+    "dev:dlq-consumer": "ts-node-dev --respawn --transpile-only src/dlq-consumer.ts",
+    "dev:log-producer": "ts-node-dev --respawn --transpile-only src/log-producer.ts"
   },
   "license": "MIT",
   "dependencies": {
