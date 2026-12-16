@@ -24,3 +24,6 @@ Cerca de 200 segundos (100 × 2 s), pois o worker processa um por vez. Para redu
 
 **09. Por que 202 Accepted e não 201 Created?**
 Porque a API só publicou o pedido no Kafka; ele ainda não foi processado nem criado de fato. O 202 diz que a requisição foi aceita para processamento posterior, que pode até falhar depois.
+
+**11. O que fazer com as mensagens que chegam na DLQ?**
+Monitorar e alertar a equipe, investigar a causa (bug, dado inválido, serviço fora do ar), corrigir e então reprocessar as mensagens (republicando no tópico original) ou descartá-las de forma registrada. A DLQ também serve de auditoria.

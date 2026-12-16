@@ -1,6 +1,6 @@
 import { kafka } from './kafka'
 import { lerPedido } from './pedido'
-import { conectarProdutor, enviarParaRetry, motivo, processarPagamento, produtor } from './processamento'
+import { conectarProdutor, motivo, processarPagamento, produtor, tratarFalha } from './processamento'
 import { desconectarAoSair } from './util'
 
 async function main() {
@@ -24,8 +24,7 @@ async function main() {
         console.log(`[pedidos] Pedido ${pedido.id} processado com sucesso`)
       } catch (erro) {
         console.error(`[pedidos] Falha ao processar ${pedido.id}: ${motivo(erro)}`)
-        await enviarParaRetry(pedido, 1)
-        console.log(`[pedidos] Pedido ${pedido.id} enviado para retry (tentativa 1)`)
+        await tratarFalha(pedido, 0, erro, 'pedidos')
       }
     },
   })
