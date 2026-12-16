@@ -1,0 +1,19 @@
+{
+  "name": "mensageria-kafka",
+  "version": "1.0.0",
+  "scripts": {
+    "dev:producer": "ts-node-dev --respawn --transpile-only src/producer.ts",
+    "dev:consumer": "ts-node-dev --respawn --transpile-only src/consumer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.3"
+  },
+  "description": "Sistema de pedidos assíncrono com Kafka, KafkaJS e TypeScript"
+}
