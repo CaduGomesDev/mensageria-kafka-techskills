@@ -5,7 +5,9 @@
     "dev:producer": "ts-node-dev --respawn --transpile-only src/producer.ts",
     "dev:consumer": "ts-node-dev --respawn --transpile-only src/consumer.ts",
     "typecheck": "tsc --noEmit",
-    "testar-conexao": "ts-node-dev --transpile-only src/testar-conexao.ts"
+    "testar-conexao": "ts-node-dev --transpile-only src/testar-conexao.ts",
+    "dev:pedido-producer": "ts-node-dev --respawn --transpile-only src/pedido-producer.ts",
+    "dev:pedido-consumer": "ts-node-dev --respawn --transpile-only src/pedido-consumer.ts"
   },
   "license": "MIT",
   "dependencies": {
