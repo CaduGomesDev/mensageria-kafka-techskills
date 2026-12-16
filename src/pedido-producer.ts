@@ -8,6 +8,9 @@ const mensagens: unknown[] = [
   { id: 'pedido-005', valor: 89.9, cliente: 'cliente-abc' },
   { id: 'pedido-006', valor: -10, cliente: 'cliente-ghi' },
   { id: 'pedido-007', valor: 1500, cliente: 'cliente-xyz' },
+  { id: 'pedido-010', valor: 120, cliente: 'cliente-xyz' },
+  { id: 'pedido-010', valor: 120, cliente: 'cliente-xyz' },
+  { id: 'pedido-010', valor: 120, cliente: 'cliente-xyz' },
 ]
 
 const chave = (mensagem: any) => mensagem?.id ?? null

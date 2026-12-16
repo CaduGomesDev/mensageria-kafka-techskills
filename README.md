@@ -27,3 +27,6 @@ Porque a API só publicou o pedido no Kafka; ele ainda não foi processado nem c
 
 **11. O que fazer com as mensagens que chegam na DLQ?**
 Monitorar e alertar a equipe, investigar a causa (bug, dado inválido, serviço fora do ar), corrigir e então reprocessar as mensagens (republicando no tópico original) ou descartá-las de forma registrada. A DLQ também serve de auditoria.
+
+**12. O que acontece com o `Set` se o consumidor reiniciar? E com dois consumidores?**
+Ao reiniciar, o `Set` é perdido e pedidos já processados podem ser processados de novo. Com dois consumidores, cada um tem o seu `Set` e nenhum enxerga o do outro. Em produção a marca de “já processado” precisa ficar fora do processo: uma chave única no banco (o `INSERT` falha se o pedido já existe) ou um `SET NX` com expiração no Redis.
