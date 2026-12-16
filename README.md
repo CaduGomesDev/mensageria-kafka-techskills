@@ -30,3 +30,6 @@ Monitorar e alertar a equipe, investigar a causa (bug, dado inválido, serviço 
 
 **12. O que acontece com o `Set` se o consumidor reiniciar? E com dois consumidores?**
 Ao reiniciar, o `Set` é perdido e pedidos já processados podem ser processados de novo. Com dois consumidores, cada um tem o seu `Set` e nenhum enxerga o do outro. Em produção a marca de “já processado” precisa ficar fora do processo: uma chave única no banco (o `INSERT` falha se o pedido já existe) ou um `SET NX` com expiração no Redis.
+
+**14. Um segundo consumidor de logs, com outro `groupId`, recebe todas as mensagens?**
+Sim. Cada grupo de consumidores tem os seus próprios offsets e lê o tópico inteiro de forma independente. A divisão do trabalho só acontece entre consumidores do mesmo grupo.
