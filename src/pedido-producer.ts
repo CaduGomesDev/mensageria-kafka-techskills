@@ -1,3 +1,4 @@
+import { CompressionTypes } from 'kafkajs'
 import { kafka } from './kafka'
 
 const mensagens: unknown[] = [
@@ -35,7 +36,7 @@ async function main() {
   const producer = kafka.producer()
   await producer.connect()
   const lista = quantidade > 0 ? lote(quantidade) : exemplos()
-  await producer.send({ topic: topico, messages: lista })
+  await producer.send({ topic: topico, compression: CompressionTypes.GZIP, messages: lista })
   console.log(`${lista.length} mensagens enviadas para o tópico ${topico}`)
   await producer.disconnect()
 }
