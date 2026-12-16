@@ -45,3 +45,6 @@ Para garantir a ordem dentro da partição e evitar processamento duplicado. O o
 
 **16. Os pedidos do mesmo cliente caíram sempre no mesmo consumidor? Por que isso importa?**
 Sim. A key é o cliente, e a mesma key sempre vai para a mesma partição, que é lida por um único consumidor do grupo. Assim os pedidos de um cliente são processados na ordem em que foram enviados, o que evita, por exemplo, processar um cancelamento antes da compra.
+
+**17. Por que `fromBeginning: true` não fez o consumidor reler tudo desde o offset 0?**
+Porque `fromBeginning` só vale quando o grupo ainda não tem offset salvo. Depois que o grupo faz commit, o Kafka retoma do último offset confirmado. Para reler tudo é preciso usar um `groupId` novo ou resetar os offsets do grupo.

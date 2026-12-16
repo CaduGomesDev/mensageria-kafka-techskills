@@ -13,8 +13,9 @@ async function main() {
   await consumer.subscribe({ topic: process.env.TOPICO_PEDIDOS ?? 'pedidos', fromBeginning: true })
   desconectarAoSair(consumer, produtor)
   await consumer.run({
-    eachMessage: async ({ message }) => {
+    eachMessage: async ({ topic, partition, message }) => {
       const bruto = message.value?.toString() ?? ''
+      console.log(`[${nome}] ${topic} | partição ${partition} | offset ${message.offset} | key=${message.key?.toString()}`)
       const lido = lerPedido(bruto)
       if ('erro' in lido) {
         console.error(`[${nome}] [ERRO] Mensagem inválida: ${lido.erro} | payload: ${bruto}`)
