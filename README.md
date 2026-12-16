@@ -14,7 +14,7 @@ docker compose up -d
 
 Use um terminal para cada produtor ou consumidor.
 
-Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TOPICO_PEDIDOS` (tópico do produtor e do consumidor de pedidos, padrão `pedidos`), `TAXA_FALHA` e `ESPERA_RETRY_MS`.
+Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TOPICO_PEDIDOS` (tópico do produtor e do consumidor de pedidos, padrão `pedidos`), `TAXA_FALHA`, `ESPERA_RETRY_MS` e `LOG_PRETTY=true` (logs legíveis com pino-pretty; o padrão é JSON).
 
 ```bash
 NOME_CONSUMIDOR=consumidor-B npm run dev:pedido-consumer

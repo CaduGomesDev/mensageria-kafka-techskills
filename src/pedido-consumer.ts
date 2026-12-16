@@ -1,9 +1,9 @@
 import { kafka } from './kafka'
+import { logger } from './logger'
 import { lerPedido } from './pedido'
-import { conectarProdutor, motivo, processarPagamento, produtor, tratarFalha } from './processamento'
+import { conectarProdutor, processarPagamento, produtor, tratarFalha } from './processamento'
 import { desconectarAoSair } from './util'
 
-const nome = process.env.NOME_CONSUMIDOR ?? 'pedidos'
 const processados = new Set<string>()
 
 async function main() {
@@ -15,25 +15,25 @@ async function main() {
   await consumer.run({
     eachMessage: async ({ topic, partition, message }) => {
       const bruto = message.value?.toString() ?? ''
-      console.log(`[${nome}] ${topic} | partição ${partition} | offset ${message.offset} | key=${message.key?.toString()}`)
+      const contexto = logger.child({ topic, partition, offset: message.offset, key: message.key?.toString() })
       const lido = lerPedido(bruto)
       if ('erro' in lido) {
-        console.error(`[${nome}] [ERRO] Mensagem inválida: ${lido.erro} | payload: ${bruto}`)
+        contexto.error({ erro: lido.erro, payload: bruto }, 'mensagem inválida')
         return
       }
       const { pedido } = lido
+      const log = contexto.child({ pedidoId: pedido.id })
       if (processados.has(pedido.id)) {
-        console.log(`[${nome}] Pedido ${pedido.id} já processado, ignorando`)
+        log.info('pedido já processado, ignorando')
         return
       }
-      console.log(`[${nome}] Pedido ${pedido.id} recebido | cliente: ${pedido.cliente} | valor: R$ ${pedido.valor}`)
+      log.info({ cliente: pedido.cliente, valor: pedido.valor }, 'mensagem recebida')
       try {
         await processarPagamento(pedido)
         processados.add(pedido.id)
-        console.log(`[${nome}] Pedido ${pedido.id} processado com sucesso`)
+        log.info('mensagem processada')
       } catch (erro) {
-        console.error(`[${nome}] Falha ao processar ${pedido.id}: ${motivo(erro)}`)
-        await tratarFalha(pedido, 0, erro, nome)
+        await tratarFalha(pedido, 0, erro, log)
       }
     },
   })

@@ -1,4 +1,5 @@
 import { kafka } from './kafka'
+import { logger } from './logger'
 
 const destinatarios = ['ana', 'bruno', 'carla', 'diego', 'elisa']
 
@@ -11,7 +12,7 @@ async function main() {
       value: JSON.stringify({ para: `${nome}@exemplo.com`, assunto: 'Pedido confirmado', corpo: `Olá, ${nome}! Seu pedido foi confirmado.` }),
     })),
   })
-  console.log(`${destinatarios.length} e-mails publicados em email-enviar`)
+  logger.info({ topic: 'email-enviar', total: destinatarios.length }, 'mensagem enviada')
   await producer.disconnect()
 }
 

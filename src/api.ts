@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import express from 'express'
 import { kafka } from './kafka'
+import { logger } from './logger'
 
 const app = express()
 const producer = kafka.producer()
@@ -14,13 +15,14 @@ app.post('/pedidos', async (req, res) => {
   }
   const pedido = { id: randomUUID(), valor, cliente }
   await producer.send({ topic: 'pedidos', messages: [{ key: pedido.id, value: JSON.stringify(pedido) }] })
+  logger.info({ topic: 'pedidos', pedidoId: pedido.id }, 'mensagem enviada')
   res.status(202).json({ id: pedido.id, status: 'recebido' })
 })
 
 async function main() {
   await producer.connect()
   const porta = Number(process.env.PORT ?? 3000)
-  app.listen(porta, () => console.log(`API ouvindo em http://localhost:${porta}`))
+  app.listen(porta, () => logger.info({ porta }, 'API no ar'))
 }
 
 main()

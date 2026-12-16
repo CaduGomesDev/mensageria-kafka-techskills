@@ -1,5 +1,6 @@
 import { CompressionTypes } from 'kafkajs'
 import { kafka } from './kafka'
+import { logger } from './logger'
 
 const mensagens: unknown[] = [
   { id: 'pedido-001', valor: 250, cliente: 'cliente-xyz' },
@@ -37,7 +38,7 @@ async function main() {
   await producer.connect()
   const lista = quantidade > 0 ? lote(quantidade) : exemplos()
   await producer.send({ topic: topico, compression: CompressionTypes.GZIP, messages: lista })
-  console.log(`${lista.length} mensagens enviadas para o tópico ${topico}`)
+  lista.forEach(({ key }) => logger.info({ topic: topico, key }, 'mensagem enviada'))
   await producer.disconnect()
 }
 

@@ -1,6 +1,7 @@
 import { kafka } from './kafka'
+import { logger } from './logger'
 import type { Pedido } from './pedido'
-import { conectarProdutor, motivo, processarPagamento, produtor, tratarFalha } from './processamento'
+import { conectarProdutor, processarPagamento, produtor, tratarFalha } from './processamento'
 import { desconectarAoSair, esperar } from './util'
 
 const esperaMs = Number(process.env.ESPERA_RETRY_MS ?? 3000)
@@ -12,17 +13,17 @@ async function main() {
   await consumer.subscribe({ topic: 'retry-pedidos', fromBeginning: true })
   desconectarAoSair(consumer, produtor)
   await consumer.run({
-    eachMessage: async ({ message }) => {
+    eachMessage: async ({ topic, partition, message }) => {
       const pedido: Pedido = JSON.parse(message.value!.toString())
       const tentativas = Number(message.headers?.tentativas?.toString() ?? 1)
+      const log = logger.child({ topic, partition, offset: message.offset, pedidoId: pedido.id, tentativas })
       await esperar(esperaMs)
-      console.log(`[retry] Reprocessando ${pedido.id} (tentativa ${tentativas})...`)
+      log.info('reprocessando pedido')
       try {
         await processarPagamento(pedido)
-        console.log(`[retry] Pedido ${pedido.id} processado com sucesso`)
+        log.info('mensagem processada')
       } catch (erro) {
-        console.error(`[retry] Falha ao reprocessar ${pedido.id}: ${motivo(erro)}`)
-        await tratarFalha(pedido, tentativas, erro, 'retry')
+        await tratarFalha(pedido, tentativas, erro, log)
       }
     },
   })

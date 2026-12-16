@@ -1,4 +1,5 @@
 import { kafka } from './kafka'
+import { logger } from './logger'
 import { desconectarAoSair } from './util'
 
 async function main() {
@@ -7,14 +8,9 @@ async function main() {
   await consumer.subscribe({ topic: 'pedidos-dlq', fromBeginning: true })
   desconectarAoSair(consumer)
   await consumer.run({
-    eachMessage: async ({ message }) => {
-      const falha = JSON.parse(message.value!.toString())
-      console.log(
-        [
-          `[DLQ] Pedido ${falha.pedido.id} (cliente ${falha.pedido.cliente}, R$ ${falha.pedido.valor})`,
-          `      tentativas: ${falha.tentativas} | erro: ${falha.erro} | falhou em: ${falha.falhouEm}`,
-        ].join('\n'),
-      )
+    eachMessage: async ({ topic, partition, message }) => {
+      const { pedido, tentativas, erro, falhouEm } = JSON.parse(message.value!.toString())
+      logger.error({ topic, partition, offset: message.offset, pedidoId: pedido.id, pedido, tentativas, erro, falhouEm }, 'pedido na DLQ')
     },
   })
 }

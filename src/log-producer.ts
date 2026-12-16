@@ -1,4 +1,5 @@
 import { kafka } from './kafka'
+import { logger } from './logger'
 import { desconectarAoSair } from './util'
 
 type NivelLog = 'info' | 'warn' | 'error'
@@ -16,7 +17,7 @@ const producer = kafka.producer()
 async function enviarLog(nivel: NivelLog, mensagem: string, servico = 'api-pedidos') {
   const log = { nivel, mensagem, servico, timestamp: new Date().toISOString() }
   await producer.send({ topic: 'logs-app', messages: [{ value: JSON.stringify(log) }] })
-  console.log('Log enviado:', log)
+  logger.info({ topic: 'logs-app', log }, 'mensagem enviada')
 }
 
 async function main() {
@@ -24,7 +25,7 @@ async function main() {
   desconectarAoSair(producer)
   setInterval(() => {
     const { nivel, mensagem, servico } = exemplos[Math.floor(Math.random() * exemplos.length)]
-    enviarLog(nivel, mensagem, servico).catch((erro) => console.error('Falha ao enviar log:', erro.message))
+    enviarLog(nivel, mensagem, servico).catch((erro) => logger.error({ erro: erro.message }, 'falha ao enviar log'))
   }, 1000)
 }
 

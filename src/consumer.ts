@@ -1,4 +1,5 @@
 import { kafka } from './kafka'
+import { logger } from './logger'
 import { desconectarAoSair } from './util'
 
 async function main() {
@@ -6,10 +7,11 @@ async function main() {
   await consumer.connect()
   await consumer.subscribe({ topic: 'mensagens-exemplo', fromBeginning: true })
   desconectarAoSair(consumer)
-  console.log('Consumidor conectado. Aguardando mensagens...')
+  logger.info('consumidor conectado, aguardando mensagens')
   await consumer.run({
-    eachMessage: async ({ message }) => {
-      console.log('Mensagem recebida:', JSON.parse(message.value!.toString()))
+    eachMessage: async ({ topic, partition, message }) => {
+      const mensagem = JSON.parse(message.value!.toString())
+      logger.info({ topic, partition, offset: message.offset, mensagem }, 'mensagem recebida')
     },
   })
 }
