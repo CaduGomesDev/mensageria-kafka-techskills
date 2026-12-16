@@ -9,8 +9,27 @@ export const conectarProdutor = () => (conexao ??= produtor.connect())
 export const MAX_TENTATIVAS = 3
 const taxaFalha = Number(process.env.TAXA_FALHA ?? 0.3)
 
-export async function processarPagamento(pedido: Pedido) {
+const processados = new Set<string>()
+
+async function processarPagamento(pedido: Pedido) {
   if (pedido.valor > 1000 || Math.random() < taxaFalha) throw new Error('serviço de pagamento indisponível')
+}
+
+export async function concluirPedido(pedido: Pedido, log: Logger) {
+  if (processados.has(pedido.id)) {
+    log.info('pedido já processado, ignorando')
+    return
+  }
+  await processarPagamento(pedido)
+  const email = {
+    pedidoId: pedido.id,
+    para: `${pedido.cliente}@exemplo.com`,
+    assunto: 'Pedido confirmado',
+    corpo: `Seu pedido ${pedido.id} de R$ ${pedido.valor} foi confirmado.`,
+  }
+  await produtor.send({ topic: 'email-enviar', messages: [{ key: pedido.id, value: JSON.stringify(email) }] })
+  processados.add(pedido.id)
+  log.info('mensagem processada')
 }
 
 const motivo = (erro: unknown) => (erro instanceof Error ? erro.message : String(erro))
