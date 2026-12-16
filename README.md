@@ -8,6 +8,7 @@ Requisitos: Node.js 20+ e Docker.
 
 ```bash
 npm install
+cp .env.example .env
 docker compose up -d
 ```
 
