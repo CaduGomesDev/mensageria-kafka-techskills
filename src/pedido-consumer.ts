@@ -1,4 +1,5 @@
 import { kafka } from './kafka'
+import { lerPedido } from './pedido'
 import { desconectarAoSair } from './util'
 
 async function main() {
@@ -8,7 +9,13 @@ async function main() {
   desconectarAoSair(consumer)
   await consumer.run({
     eachMessage: async ({ message }) => {
-      const pedido = JSON.parse(message.value!.toString())
+      const bruto = message.value?.toString() ?? ''
+      const lido = lerPedido(bruto)
+      if ('erro' in lido) {
+        console.error(`[ERRO] Mensagem inválida: ${lido.erro} | payload: ${bruto}`)
+        return
+      }
+      const { pedido } = lido
       console.log(`Pedido ${pedido.id} recebido | cliente: ${pedido.cliente} | valor: R$ ${pedido.valor}`)
     },
   })
