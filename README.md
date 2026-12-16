@@ -12,3 +12,8 @@ docker compose up -d
 ```
 
 Use um terminal para cada produtor ou consumidor.
+
+## Para refletir
+
+**04. As mensagens enviadas com o consumidor desligado foram perdidas?**
+Não. O Kafka guarda as mensagens no tópico e o grupo `mensagens-group` tem o seu offset salvo. Ao religar, o consumidor continua de onde parou e lê tudo o que chegou enquanto estava fora.
