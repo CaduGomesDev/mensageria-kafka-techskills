@@ -4,7 +4,8 @@
   "scripts": {
     "dev:producer": "ts-node-dev --respawn --transpile-only src/producer.ts",
     "dev:consumer": "ts-node-dev --respawn --transpile-only src/consumer.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "testar-conexao": "ts-node-dev --transpile-only src/testar-conexao.ts"
   },
   "license": "MIT",
   "dependencies": {
