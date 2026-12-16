@@ -9,14 +9,17 @@
     "dev:pedido-producer": "ts-node-dev --respawn --transpile-only src/pedido-producer.ts",
     "dev:pedido-consumer": "ts-node-dev --respawn --transpile-only src/pedido-consumer.ts",
     "dev:worker-email": "ts-node-dev --respawn --transpile-only src/worker-email.ts",
-    "dev:email-producer": "ts-node-dev --respawn --transpile-only src/email-producer.ts"
+    "dev:email-producer": "ts-node-dev --respawn --transpile-only src/email-producer.ts",
+    "dev:api": "ts-node-dev --respawn --transpile-only src/api.ts"
   },
   "license": "MIT",
   "dependencies": {
     "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "kafkajs": "^2.2.4"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"

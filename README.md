@@ -21,3 +21,6 @@ Não. O Kafka guarda as mensagens no tópico e o grupo `mensagens-group` tem o s
 
 **08. Quanto tempo para 100 e-mails com um único worker? Como reduzir?**
 Cerca de 200 segundos (100 × 2 s), pois o worker processa um por vez. Para reduzir: criar o tópico com mais partições e subir vários workers no mesmo grupo, ou processar vários e-mails em paralelo dentro do worker (`partitionsConsumedConcurrently` ou `eachBatch` com `Promise.all`).
+
+**09. Por que 202 Accepted e não 201 Created?**
+Porque a API só publicou o pedido no Kafka; ele ainda não foi processado nem criado de fato. O 202 diz que a requisição foi aceita para processamento posterior, que pode até falhar depois.
