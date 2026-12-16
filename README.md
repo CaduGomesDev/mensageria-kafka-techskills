@@ -14,6 +14,12 @@ docker compose up -d
 
 Use um terminal para cada produtor ou consumidor.
 
+Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TAXA_FALHA` e `ESPERA_RETRY_MS`.
+
+```bash
+NOME_CONSUMIDOR=consumidor-B npm run dev:pedido-consumer
+```
+
 ## Para refletir
 
 **04. As mensagens enviadas com o consumidor desligado foram perdidas?**
@@ -33,3 +39,6 @@ Ao reiniciar, o `Set` é perdido e pedidos já processados podem ser processados
 
 **14. Um segundo consumidor de logs, com outro `groupId`, recebe todas as mensagens?**
 Sim. Cada grupo de consumidores tem os seus próprios offsets e lê o tópico inteiro de forma independente. A divisão do trabalho só acontece entre consumidores do mesmo grupo.
+
+**15. Por que o Kafka não entrega a mesma partição para dois consumidores do mesmo grupo?**
+Para garantir a ordem dentro da partição e evitar processamento duplicado. O offset do grupo é um só por partição; com dois leitores, os dois processariam as mesmas mensagens e disputariam o commit. Por isso o paralelismo máximo de um grupo é o número de partições.
