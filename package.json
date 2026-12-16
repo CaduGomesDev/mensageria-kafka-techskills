@@ -7,7 +7,9 @@
     "typecheck": "tsc --noEmit",
     "testar-conexao": "ts-node-dev --transpile-only src/testar-conexao.ts",
     "dev:pedido-producer": "ts-node-dev --respawn --transpile-only src/pedido-producer.ts",
-    "dev:pedido-consumer": "ts-node-dev --respawn --transpile-only src/pedido-consumer.ts"
+    "dev:pedido-consumer": "ts-node-dev --respawn --transpile-only src/pedido-consumer.ts",
+    "dev:worker-email": "ts-node-dev --respawn --transpile-only src/worker-email.ts",
+    "dev:email-producer": "ts-node-dev --respawn --transpile-only src/email-producer.ts"
   },
   "license": "MIT",
   "dependencies": {
