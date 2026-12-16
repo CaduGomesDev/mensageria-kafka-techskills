@@ -43,6 +43,12 @@ curl -X POST http://localhost:3000/pedidos \
   -d '{"valor": 199.9, "cliente": "cliente-xyz"}'
 ```
 
+Métricas do processador no formato do Prometheus:
+
+```bash
+curl http://localhost:9100/metrics
+```
+
 Pedidos acima de R$ 1000 sempre falham e terminam na DLQ; os demais falham aleatoriamente conforme `TAXA_FALHA` (padrão 0.3).
 
 ## Scripts
@@ -58,10 +64,10 @@ Pedidos acima de R$ 1000 sempre falham e terminam na DLQ; os demais falham aleat
 | `dev:retry-consumer` / `dev:dlq-consumer` | 10, 11 | Retries e leitura da DLQ |
 | `dev:log-producer` / `dev:log-consumer` | 13, 14 | Logs em `logs-app` gravados em `logs.txt` |
 | `criar-topicos` | 16 | Cria `pedidos-v2` com 3 partições |
-| `dev:processador` | 20 | Consumidor de pedidos e de retries no mesmo processo |
+| `dev:processador` | 20, extra | Consumidor de pedidos e de retries no mesmo processo, com `GET /metrics` na porta 9100 |
 | `typecheck` | | Checa os tipos com `tsc` |
 
-Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TOPICO_PEDIDOS` (padrão `pedidos`), `TAXA_FALHA`, `ESPERA_RETRY_MS`, `PORT` e `LOG_PRETTY=true` (logs legíveis com pino-pretty).
+Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TOPICO_PEDIDOS` (padrão `pedidos`), `TAXA_FALHA`, `ESPERA_RETRY_MS`, `PORT`, `METRICS_PORT` e `LOG_PRETTY=true` (logs legíveis com pino-pretty).
 
 ```bash
 npm run criar-topicos

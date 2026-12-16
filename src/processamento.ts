@@ -1,5 +1,6 @@
 import type { Logger } from 'pino'
 import { kafka } from './kafka'
+import { metricas } from './metricas'
 import type { Pedido } from './pedido'
 
 export const produtor = kafka.producer()
@@ -29,15 +30,18 @@ export async function concluirPedido(pedido: Pedido, log: Logger) {
   }
   await produtor.send({ topic: 'email-enviar', messages: [{ key: pedido.id, value: JSON.stringify(email) }] })
   processados.add(pedido.id)
+  metricas.processadas++
   log.info('mensagem processada')
 }
 
 const motivo = (erro: unknown) => (erro instanceof Error ? erro.message : String(erro))
 
 export async function tratarFalha(pedido: Pedido, tentativas: number, erro: unknown, log: Logger) {
+  metricas.erros++
   if (tentativas >= MAX_TENTATIVAS) {
     const falha = { pedido, tentativas, erro: motivo(erro), falhouEm: new Date().toISOString() }
     await produtor.send({ topic: 'pedidos-dlq', messages: [{ key: pedido.id, value: JSON.stringify(falha) }] })
+    metricas.dlq++
     log.error({ tentativas, erro: falha.erro }, 'pedido enviado para a DLQ')
     return
   }

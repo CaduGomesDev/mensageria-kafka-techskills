@@ -1,5 +1,6 @@
 import { kafka } from './kafka'
 import { logger } from './logger'
+import { metricas } from './metricas'
 import { lerPedido } from './pedido'
 import { concluirPedido, conectarProdutor, produtor, tratarFalha } from './processamento'
 import { desconectarAoSair } from './util'
@@ -15,6 +16,7 @@ export async function iniciarPedidoConsumer() {
       const contexto = logger.child({ topic, partition, offset: message.offset, key: message.key?.toString() })
       const lido = lerPedido(bruto)
       if ('erro' in lido) {
+        metricas.erros++
         contexto.error({ erro: lido.erro, payload: bruto }, 'mensagem inválida')
         return
       }
