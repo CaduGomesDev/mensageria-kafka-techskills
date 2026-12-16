@@ -14,7 +14,7 @@ docker compose up -d
 
 Use um terminal para cada produtor ou consumidor.
 
-Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TAXA_FALHA` e `ESPERA_RETRY_MS`.
+Variáveis opcionais, passadas na linha de comando: `NOME_CONSUMIDOR` (identifica o consumidor nos logs), `GROUP_ID` (grupo do consumidor de pedidos), `TOPICO_PEDIDOS` (tópico do produtor e do consumidor de pedidos, padrão `pedidos`), `TAXA_FALHA` e `ESPERA_RETRY_MS`.
 
 ```bash
 NOME_CONSUMIDOR=consumidor-B npm run dev:pedido-consumer
@@ -42,3 +42,6 @@ Sim. Cada grupo de consumidores tem os seus próprios offsets e lê o tópico in
 
 **15. Por que o Kafka não entrega a mesma partição para dois consumidores do mesmo grupo?**
 Para garantir a ordem dentro da partição e evitar processamento duplicado. O offset do grupo é um só por partição; com dois leitores, os dois processariam as mesmas mensagens e disputariam o commit. Por isso o paralelismo máximo de um grupo é o número de partições.
+
+**16. Os pedidos do mesmo cliente caíram sempre no mesmo consumidor? Por que isso importa?**
+Sim. A key é o cliente, e a mesma key sempre vai para a mesma partição, que é lida por um único consumidor do grupo. Assim os pedidos de um cliente são processados na ordem em que foram enviados, o que evita, por exemplo, processar um cancelamento antes da compra.

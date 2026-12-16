@@ -14,7 +14,8 @@
     "dev:retry-consumer": "ts-node-dev --respawn --transpile-only src/retry-consumer.ts",
     "dev:dlq-consumer": "ts-node-dev --respawn --transpile-only src/dlq-consumer.ts",
     "dev:log-producer": "ts-node-dev --respawn --transpile-only src/log-producer.ts",
-    "dev:log-consumer": "ts-node-dev --respawn --transpile-only src/log-consumer.ts"
+    "dev:log-consumer": "ts-node-dev --respawn --transpile-only src/log-consumer.ts",
+    "criar-topicos": "ts-node-dev --transpile-only src/criar-topicos.ts"
   },
   "license": "MIT",
   "dependencies": {

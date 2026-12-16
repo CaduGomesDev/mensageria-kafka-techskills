@@ -10,7 +10,7 @@ async function main() {
   await conectarProdutor()
   const consumer = kafka.consumer({ groupId: process.env.GROUP_ID ?? 'pedidos-group' })
   await consumer.connect()
-  await consumer.subscribe({ topic: 'pedidos', fromBeginning: true })
+  await consumer.subscribe({ topic: process.env.TOPICO_PEDIDOS ?? 'pedidos', fromBeginning: true })
   desconectarAoSair(consumer, produtor)
   await consumer.run({
     eachMessage: async ({ message }) => {

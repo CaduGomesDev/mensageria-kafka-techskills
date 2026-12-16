@@ -13,17 +13,30 @@ const mensagens: unknown[] = [
   { id: 'pedido-010', valor: 120, cliente: 'cliente-xyz' },
 ]
 
-const chave = (mensagem: any) => mensagem?.id ?? null
-const valor = (mensagem: unknown) => (typeof mensagem === 'string' ? mensagem : JSON.stringify(mensagem))
+const topico = process.env.TOPICO_PEDIDOS ?? 'pedidos'
+const quantidade = Number(process.argv[2] ?? 0)
+
+const exemplos = () =>
+  mensagens.map((mensagem: any) => ({
+    key: mensagem?.id ?? null,
+    value: typeof mensagem === 'string' ? mensagem : JSON.stringify(mensagem),
+  }))
+
+function lote(total: number) {
+  const rodada = Date.now().toString(36).slice(-4)
+  return Array.from({ length: total }, (_, i) => {
+    const cliente = `cliente-${(i % 5) + 1}`
+    const pedido = { id: `pedido-${rodada}-${String(i + 1).padStart(3, '0')}`, valor: 10 + (i % 90) * 10, cliente }
+    return { key: cliente, value: JSON.stringify(pedido) }
+  })
+}
 
 async function main() {
   const producer = kafka.producer()
   await producer.connect()
-  await producer.send({
-    topic: 'pedidos',
-    messages: mensagens.map((mensagem) => ({ key: chave(mensagem), value: valor(mensagem) })),
-  })
-  console.log(`${mensagens.length} mensagens enviadas para o tópico pedidos`)
+  const lista = quantidade > 0 ? lote(quantidade) : exemplos()
+  await producer.send({ topic: topico, messages: lista })
+  console.log(`${lista.length} mensagens enviadas para o tópico ${topico}`)
   await producer.disconnect()
 }
 
